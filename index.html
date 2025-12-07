@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>جدول المادة والعدد - Excel احترافي</title>
+<title>جدول الجرد شركة جاسم وقاسم</title>
 <style>
 * {
   margin: 0;
@@ -322,7 +322,7 @@ tr.hidden {
 </head>
 <body>
 <div class="container">
-  <h1>📊 جدول المادة والعدد الاحترافي</h1>
+  <h1>📊 جدول الجرد شركة جاسم وقاسم</h1>
   <p class="subtitle">نظام متقدم لتتبع المواد والأعداد مع التجهيز والتدقيق</p>
   
   <div class="controls">
@@ -500,11 +500,16 @@ function updateStatus(idx){
   statusCell.style.backgroundColor = statusColor;
   statusCell.style.color = (chkA && chkB) ? '#333' : 'white';
   statusCell.innerText = statusText;
+  
+  // حفظ البيانات في localStorage
+  saveDataToLocalStorage();
 }
 
 // تحديث الملاحظة
 function updateNote(idx, value) {
   currentRows[idx].ملاحظة = value;
+  // حفظ البيانات في localStorage
+  saveDataToLocalStorage();
 }
 
 // عرض إشعارات
@@ -555,6 +560,7 @@ selectAllA.addEventListener("change", () => {
       updateStatus(idx);
     }
   });
+  saveDataToLocalStorage();
   showToast(checked ? "✅ تم تحديد الكل - تم التجهيز" : "✅ تم إلغاء تحديد الكل", "success");
 });
 
@@ -568,6 +574,7 @@ selectAllB.addEventListener("change", () => {
       updateStatus(idx);
     }
   });
+  saveDataToLocalStorage();
   showToast(checked ? "✅ تم تحديد الكل - تم التدقيق" : "✅ تم إلغاء تحديد الكل", "success");
 });
 
@@ -604,7 +611,7 @@ saveExcel.addEventListener("click", async () => {
     const time = new Date().toLocaleTimeString('ar-SA');
     
     // الصف الأول - العنوان
-    let row = ws.addRow(['📊 جدول المادة والعدد الاحترافي']);
+    let row = ws.addRow(['📊 جدول الجرد شركة جاسم وقاسم']);
     row.font = { bold: true, size: 16, color: { argb: 'FFFFFFFF' } };
     row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF667EEA' } };
     row.alignment = { horizontal: 'center', vertical: 'center', wrapText: true, rtl: true };
@@ -721,7 +728,7 @@ function createExcelWithXLSX() {
     const time = new Date().toLocaleTimeString('ar-SA');
     
     const headerData = [
-      ['📊 جدول المادة والعدد الاحترافي'],
+      ['📊 جدول الجرد شركة جاسم وقاسم'],
       [],
       ['المجهز:', preparedBy],
       ['التاريخ:', today],
@@ -835,7 +842,9 @@ printTableBtn.addEventListener("click", () => {
   }, 250);
 });
 
-// حفظ الملف المرفوع في localStorage
+preparedByInput.addEventListener("input", () => {
+  saveDataToLocalStorage();
+});
 fileInput.addEventListener("change", () => {
   const file = fileInput.files[0];
   if (!file) return;
@@ -913,6 +922,12 @@ fileInput.addEventListener("change", () => {
 
 // استعادة الملف من localStorage عند تحميل الصفحة
 window.addEventListener('DOMContentLoaded', () => {
+  // استعادة اسم المجهز
+  const savedPreparedBy = localStorage.getItem('preparedBy');
+  if (savedPreparedBy) {
+    preparedByInput.value = savedPreparedBy;
+  }
+  
   const lastFile = localStorage.getItem('lastExcelFile');
   if (lastFile) {
     const bytes = new Uint8Array(JSON.parse(lastFile));
@@ -955,10 +970,43 @@ window.addEventListener('DOMContentLoaded', () => {
           ملاحظة: ''
         });
       }
+      
+      // استعادة البيانات المحفوظة من localStorage
+      const savedRows = localStorage.getItem('tableData');
+      if (savedRows) {
+        try {
+          const rowsData = JSON.parse(savedRows);
+          currentRows = currentRows.map((row, idx) => {
+            if (rowsData[idx]) {
+              return {
+                ...row,
+                chkA: rowsData[idx].chkA || false,
+                chkB: rowsData[idx].chkB || false,
+                ملاحظة: rowsData[idx].ملاحظة || ''
+              };
+            }
+            return row;
+          });
+        } catch (e) {}
+      }
+      
       renderTable();
     } catch (e) {}
   }
 });
+
+// دالة حفظ البيانات في localStorage
+function saveDataToLocalStorage() {
+  try {
+    // حفظ بيانات الجدول
+    localStorage.setItem('tableData', JSON.stringify(currentRows));
+    
+    // حفظ اسم المجهز
+    localStorage.setItem('preparedBy', preparedByInput.value);
+  } catch (e) {
+    console.error('خطأ في حفظ البيانات:', e);
+  }
+}
 </script>
 </body>
 </html>
