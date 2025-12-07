@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>جدول المادة والعدد - Excel احترافي</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+  direction: rtl;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.container {
+  max-width: 1400px;
+  margin: auto;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  padding: 30px;
+  animation: slideIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1 {
+  font-size: 28px;
+  margin-bottom: 10px;
+  text-align: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #666;
+  margin-bottom: 25px;
+  font-size: 13px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 25px;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 12px;
+  border-left: 4px solid #667eea;
+}
+
+.controls > div {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  min-width: 200px;
+  align-items: center;
+}
+
+input[type="file"], input[type="search"], input[type="text"] {
+  padding: 10px 15px;
+  font-size: 14px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  transition: all 0.3s ease;
+  flex: 1;
+  min-width: 150px;
+}
+
+input[type="file"]:hover, input[type="search"]:hover, input[type="text"]:hover {
+  border-color: #667eea;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+}
+
+input[type="file"]:focus, input[type="search"]:focus, input[type="text"]:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 14px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+button#saveExcel, button#printTable {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  min-width: 150px;
+}
+
+button#saveExcel:hover, button#printTable:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+}
+
+button#clearSearch {
+  background: #fff;
+  color: #667eea;
+  border: 1px solid #667eea;
+}
+
+button#clearSearch:hover {
+  background: #f0f4ff;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: #333;
+  white-space: nowrap;
+}
+
+label input[type="checkbox"] {
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+}
+
+#tableContainer {
+  overflow-x: auto;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  direction: rtl;
+  background: white;
+}
+
+thead tr {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+th {
+  padding: 15px;
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  border: none;
+}
+
+td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #e0e0e0;
+  text-align: center;
+  font-size: 13px;
+}
+
+tbody tr {
+  transition: all 0.2s ease;
+}
+
+tbody tr:hover {
+  background-color: #f5f7ff;
+  box-shadow: 0 2px 4px rgba(102, 126, 234, 0.1);
+}
+
+tbody tr:nth-child(even) {
+  background-color: #f8f9fa;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.status-cell {
+  width: 60px;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: #667eea;
+}
+
+.note-input {
+  padding: 8px 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 12px;
+  width: 100%;
+  max-width: 250px;
+  transition: all 0.3s ease;
+}
+
+.note-input:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+}
+
+tr.hidden {
+  display: none;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #999;
+}
+
+.empty-state-icon {
+  font-size: 48px;
+  margin-bottom: 15px;
+  opacity: 0.5;
+}
+
+.empty-state p {
+  font-size: 16px;
+  color: #666;
+}
+
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 30px;
+  background: #333;
+  color: white;
+  padding: 15px 25px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  animation: slideInUp 0.3s ease-out;
+  z-index: 1000;
+}
+
+.toast.success {
+  background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+  color: #333;
+}
+
+.toast.error {
+  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+  color: #333;
+}
+
+@keyframes slideInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 900px) {
+  .container {
+    padding: 20px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+
+  .controls {
+    flex-direction: column;
+  }
+
+  .controls > div {
+    flex-direction: column;
+  }
+
+  input[type="file"], input[type="search"], input[type="text"], button {
+    width: 100%;
+  }
+
+  th, td {
+    padding: 10px 8px;
+    font-size: 12px;
+  }
+
+  .note-input {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 15px;
+  }
+
+  h1 {
+    font-size: 18px;
+  }
+
+  th, td {
+    padding: 8px 6px;
+    font-size: 11px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>📊 جدول المادة والعدد الاحترافي</h1>
+  <p class="subtitle">نظام متقدم لتتبع المواد والأعداد مع التجهيز والتدقيق</p>
+  
+  <div class="controls">
+    <div>
+      <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" />
+    </div>
+    <div>
+      <input id="searchInput" type="search" placeholder="🔍 ابحث داخل الجدول..." />
+      <button class="secondary" id="clearSearch">🗑️ مسح</button>
+    </div>
+    <div>
+      <input type="text" id="preparedBy" placeholder="👤 اسم المجهز" />
+    </div>
+    <div>
+      <label><input type="checkbox" id="selectAllA"> ✓ تحديد الكل - تم التجهيز</label>
+    </div>
+    <div>
+      <label><input type="checkbox" id="selectAllB"> ✓ تحديد الكل - تم التدقيق</label>
+    </div>
+    <div>
+      <button id="saveExcel">💾 حفظ كـ Excel</button>
+      <button id="printTable">🖨️ طباعة</button>
+    </div>
+  </div>
+  
+  <div id="tableContainer">
+    <div class="empty-state">
+      <div class="empty-state-icon">📁</div>
+      <p>يرجى تحميل ملف Excel لعرض البيانات</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.3.0/dist/exceljs.min.js"></script>
+<script>
+const fileInput = document.getElementById("fileInput");
+const tableContainer = document.getElementById("tableContainer");
+const searchInput = document.getElementById("searchInput");
+const clearSearch = document.getElementById("clearSearch");
+const selectAllA = document.getElementById("selectAllA");
+const selectAllB = document.getElementById("selectAllB");
+const preparedByInput = document.getElementById("preparedBy");
+const saveExcel = document.getElementById("saveExcel");
+const printTableBtn = document.getElementById("printTable");
+
+let currentRows = [];
+
+// رفع الملف
+fileInput.addEventListener("change", () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+  
+  showToast("جاري تحميل الملف...", "info");
+  
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: "array" });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      let json = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+      
+      if (json.length === 0) {
+        showToast("❌ الملف فارغ", "error");
+        tableContainer.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚠️</div><p>الملف المرفوع فارغ</p></div>';
+        return;
+      }
+
+      const headerRowIndex = 11;
+      let colIndex_madah = -1;
+      let colIndex_adad = -1;
+
+      for (let r = 0; r < json.length; r++) {
+        for (let c = 0; c < json[r].length; c++) {
+          const val = String(json[r][c]).trim();
+          if (val === "المادة") colIndex_madah = c;
+          if (val === "العدد") colIndex_adad = c;
+        }
+      }
+
+      const مواد = [], اعداد = [];
+      if (colIndex_madah !== -1) {
+        for (let r = headerRowIndex + 1; r < json.length; r++) {
+          const v = json[r][colIndex_madah];
+          if (String(v).trim() !== '') مواد.push(v);
+        }
+      }
+      if (colIndex_adad !== -1) {
+        for (let r = headerRowIndex + 1; r < json.length; r++) {
+          const v = json[r][colIndex_adad];
+          if (String(v).trim() !== '') اعداد.push(v);
+        }
+      }
+
+      currentRows = [];
+      const maxLen = Math.max(مواد.length, اعداد.length);
+      for (let i = 0; i < maxLen; i++) {
+        currentRows.push({
+          المادة: مواد[i] ?? "",
+          العدد: اعداد[i] ?? "",
+          chkA: false,
+          chkB: false,
+          ملاحظة: ''
+        });
+      }
+
+      renderTable();
+      showToast(`✅ تم تحميل ${maxLen} صف بنجاح`, "success");
+    } catch (error) {
+      showToast("❌ خطأ في تحميل الملف", "error");
+      console.error(error);
+    }
+  };
+  
+  reader.onerror = () => {
+    showToast("❌ خطأ في قراءة الملف", "error");
+  };
+  
+  reader.readAsArrayBuffer(file);
+});
+
+// عرض الجدول
+function renderTable() {
+  if (currentRows.length === 0) {
+    tableContainer.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📊</div><p>لا توجد بيانات للعرض</p></div>';
+    return;
+  }
+
+  let html = `<table id="mainTable">
+                <thead>
+                  <tr>
+                    <th>المادة</th>
+                    <th>العدد</th>
+                    <th>تم التجهيز</th>
+                    <th>تم التدقيق</th>
+                    <th>الحالة</th>
+                    <th>ملاحظات</th>
+                  </tr>
+                </thead>
+                <tbody>`;
+  
+  currentRows.forEach((row, idx) => {
+    const statusColor = row.chkA && row.chkB ? '#84fab0' : '#ff6b6b';
+    const statusText = row.chkA && row.chkB ? '✅ مكتمل' : '⏳ قيد الانتظار';
+    
+    html += `<tr data-index="${idx}">
+      <td><strong>${row.المادة}</strong></td>
+      <td>${row.العدد}</td>
+      <td><input type="checkbox" class="chk-A" onchange="updateStatus(${idx})" ${row.chkA ? 'checked' : ''}></td>
+      <td><input type="checkbox" class="chk-B" onchange="updateStatus(${idx})" ${row.chkB ? 'checked' : ''}></td>
+      <td class="status-cell" style="background-color:${statusColor}; color:white;">${statusText}</td>
+      <td><input type="text" class="note-input" placeholder="اكتب ملاحظة..." value="${row.ملاحظة}" oninput="updateNote(${idx},this.value)"></td>
+    </tr>`;
+  });
+  
+  html += `</tbody></table>`;
+  tableContainer.innerHTML = html;
+}
+
+// تحديث اللون والحالة
+function updateStatus(idx){
+  const tr = document.querySelector(`#mainTable tr[data-index='${idx}']`);
+  if (!tr) return;
+  
+  const chkA = tr.querySelector(".chk-A").checked;
+  const chkB = tr.querySelector(".chk-B").checked;
+  currentRows[idx].chkA = chkA;
+  currentRows[idx].chkB = chkB;
+  
+  const statusCell = tr.querySelector(".status-cell");
+  const statusColor = (chkA && chkB) ? '#84fab0' : '#ff6b6b';
+  const statusText = (chkA && chkB) ? '✅ مكتمل' : '⏳ قيد الانتظار';
+  
+  statusCell.style.backgroundColor = statusColor;
+  statusCell.style.color = (chkA && chkB) ? '#333' : 'white';
+  statusCell.innerText = statusText;
+}
+
+// تحديث الملاحظة
+function updateNote(idx, value) {
+  currentRows[idx].ملاحظة = value;
+}
+
+// عرض إشعارات
+function showToast(message, type = "info") {
+  const toast = document.createElement("div");
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  
+  setTimeout(() => {
+    toast.style.animation = "slideInUp 0.3s ease-out reverse";
+    setTimeout(() => toast.remove(), 300);
+  }, 2000);
+}
+
+// البحث والتصفية
+searchInput.addEventListener("input", () => {
+  const value = searchInput.value.toLowerCase().trim();
+  let visibleCount = 0;
+  
+  document.querySelectorAll("#mainTable tbody tr[data-index]").forEach(tr => {
+    const matches = tr.innerText.toLowerCase().includes(value);
+    tr.style.display = matches ? '' : 'none';
+    if (matches) visibleCount++;
+  });
+  
+  if (value && visibleCount === 0) {
+    showToast("❌ لم يتم العثور على نتائج", "error");
+  }
+});
+
+clearSearch.addEventListener("click", () => {
+  searchInput.value = '';
+  document.querySelectorAll("#mainTable tbody tr[data-index]").forEach(tr => {
+    tr.style.display = '';
+  });
+  showToast("✅ تم مسح البحث", "success");
+});
+
+// تحديد الكل
+selectAllA.addEventListener("change", () => {
+  const checked = selectAllA.checked;
+  currentRows.forEach((row, idx) => {
+    row.chkA = checked;
+    const checkbox = document.querySelector(`#mainTable tr[data-index='${idx}'] .chk-A`);
+    if (checkbox) {
+      checkbox.checked = checked;
+      updateStatus(idx);
+    }
+  });
+  showToast(checked ? "✅ تم تحديد الكل - تم التجهيز" : "✅ تم إلغاء تحديد الكل", "success");
+});
+
+selectAllB.addEventListener("change", () => {
+  const checked = selectAllB.checked;
+  currentRows.forEach((row, idx) => {
+    row.chkB = checked;
+    const checkbox = document.querySelector(`#mainTable tr[data-index='${idx}'] .chk-B`);
+    if (checkbox) {
+      checkbox.checked = checked;
+      updateStatus(idx);
+    }
+  });
+  showToast(checked ? "✅ تم تحديد الكل - تم التدقيق" : "✅ تم إلغاء تحديد الكل", "success");
+});
+
+// حفظ Excel احترافي مع RTL كامل باستخدام ExcelJS
+saveExcel.addEventListener("click", async () => {
+  if (currentRows.length === 0) {
+    showToast("❌ لا توجد بيانات لحفظها", "error");
+    return;
+  }
+  if (!preparedByInput.value.trim()) {
+    showToast("❌ يرجى إدخال اسم المجهز", "error");
+    preparedByInput.focus();
+    return;
+  }
+  try {
+    showToast("جاري إنشاء الملف...", "info");
+    
+    // استخدام ExcelJS بدلاً من XLSX
+    if (typeof ExcelJS === 'undefined') {
+      // fallback إلى XLSX إذا لم تحمل ExcelJS
+      createExcelWithXLSX();
+      return;
+    }
+    
+    const ExcelJSWorkbook = ExcelJS.Workbook;
+    const wb = new ExcelJSWorkbook();
+    const ws = wb.addWorksheet("جدول المواد", { 
+      pageSetup: { paperSize: 9, orientation: 'landscape' },
+      views: [{ rightToLeft: true }]
+    });
+    
+    const preparedBy = preparedByInput.value || 'لم يتم تحديده';
+    const today = new Date().toLocaleDateString('en-GB'); // تاريخ ميلادي
+    const time = new Date().toLocaleTimeString('ar-SA');
+    
+    // الصف الأول - العنوان
+    let row = ws.addRow(['📊 جدول المادة والعدد الاحترافي']);
+    row.font = { bold: true, size: 16, color: { argb: 'FFFFFFFF' } };
+    row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF667EEA' } };
+    row.alignment = { horizontal: 'center', vertical: 'center', wrapText: true, rtl: true };
+    row.height = 30;
+    
+    // صف فارغ
+    ws.addRow([]);
+    
+    // معلومات الرأس
+    const addInfoRow = (label, value) => {
+      const infoRow = ws.addRow([label, value]);
+      infoRow.font = { bold: true, size: 12 };
+      infoRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE8EAFB' } };
+      infoRow.alignment = { horizontal: 'center', vertical: 'center', wrapText: true, rtl: true };
+      infoRow.height = 25;
+      return infoRow;
+    };
+    
+    addInfoRow('المجهز:', preparedBy);
+    addInfoRow('التاريخ:', today);
+    addInfoRow('الوقت:', time);
+    addInfoRow('عدد الأصناف:', currentRows.length.toString());
+    
+    // صف فارغ
+    ws.addRow([]);
+    
+    // رأس الجدول
+    const headerRow = ws.addRow(['المادة', 'العدد', 'تم التجهيز', 'تم التدقيق', 'الحالة', 'ملاحظات']);
+    headerRow.font = { bold: true, size: 13, color: { argb: 'FFFFFFFF' } };
+    headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF764BA2' } };
+    headerRow.alignment = { horizontal: 'center', vertical: 'center', wrapText: true, rtl: true };
+    headerRow.height = 25;
+    
+    // بيانات الجدول
+    currentRows.forEach((rowData, idx) => {
+      const isComplete = rowData.chkA && rowData.chkB;
+      const isEven = idx % 2 === 0;
+      
+      const dataRow = ws.addRow([
+        rowData.المادة,
+        rowData.العدد,
+        rowData.chkA ? '✔ نعم' : '✗ لا',
+        rowData.chkB ? '✔ نعم' : '✗ لا',
+        isComplete ? 'مكتمل' : 'قيد الانتظار',
+        rowData.ملاحظة
+      ]);
+      
+      dataRow.height = 25;
+      
+      // تنسيق الخلايا
+      dataRow.eachCell((cell, colNumber) => {
+        cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true, rtl: true, readingOrder: 2 };
+        cell.font = { size: 12 };
+        
+        if (colNumber === 5) {  // عمود الحالة
+          cell.fill = { 
+            type: 'pattern', 
+            pattern: 'solid', 
+            fgColor: { argb: isComplete ? 'FF84FAB0' : 'FFFF6B6B' } 
+          };
+          cell.font = { size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
+        } else {
+          cell.fill = { 
+            type: 'pattern', 
+            pattern: 'solid', 
+            fgColor: { argb: isEven ? 'FFF5F5F5' : 'FFFFFFFF' } 
+          };
+        }
+        
+        // إضافة حدود
+        cell.border = {
+          top: { style: 'thin', color: { argb: 'FFDDDDDD' } },
+          bottom: { style: 'thin', color: { argb: 'FFDDDDDD' } },
+          left: { style: 'thin', color: { argb: 'FFDDDDDD' } },
+          right: { style: 'thin', color: { argb: 'FFDDDDDD' } }
+        };
+      });
+    });
+    
+    // تعيين أعرض الأعمدة
+    ws.columns = [
+      { width: 25 },
+      { width: 12 },
+      { width: 15 },
+      { width: 15 },
+      { width: 18 },
+      { width: 35 }
+    ];
+    
+    // حفظ الملف
+    const filename = `جدول_المادة_والعدد_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    await wb.xlsx.writeBuffer().then(buffer => {
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+    
+    showToast("✅ تم حفظ الملف بنجاح - RTL مفعل بالكامل", "success");
+  } catch (error) {
+    console.error(error);
+    showToast("❌ حدث خطأ أثناء الحفظ - يتم الانتقال للطريقة البديلة", "error");
+    createExcelWithXLSX();
+  }
+});
+
+function createExcelWithXLSX() {
+  try {
+    const preparedBy = preparedByInput.value || 'لم يتم تحديده';
+    const today = new Date().toLocaleDateString('ar-SA');
+    const time = new Date().toLocaleTimeString('ar-SA');
+    
+    const headerData = [
+      ['📊 جدول المادة والعدد الاحترافي'],
+      [],
+      ['المجهز:', preparedBy],
+      ['التاريخ:', today],
+      ['الوقت:', time],
+      ['عدد الأصناف:', currentRows.length],
+      [],
+      ['المادة', 'العدد', 'تم التجهيز', 'تم التدقيق', 'الحالة', 'ملاحظات']
+    ];
+    
+    currentRows.forEach(row => {
+      headerData.push([
+        row.المادة,
+        row.العدد,
+        row.chkA ? '✔ نعم' : '✗ لا',
+        row.chkB ? '✔ نعم' : '✗ لا',
+        (row.chkA && row.chkB) ? 'مكتمل' : 'قيد الانتظار',
+        row.ملاحظة
+      ]);
+    });
+    
+    const wb = XLSX.utils.book_new();
+    const newWs = XLSX.utils.aoa_to_sheet(headerData);
+    newWs['!cols'] = [
+      { wch: 25 }, { wch: 12 }, { wch: 15 }, { wch: 15 }, { wch: 18 }, { wch: 35 }
+    ];
+    newWs['!sheetPr'] = { rtl: true };
+    
+    XLSX.utils.book_append_sheet(wb, newWs, "جدول المواد");
+    const filename = `جدول_المادة_والعدد_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    XLSX.writeFile(wb, filename);
+    
+    showToast("✅ تم حفظ الملف بنجاح", "success");
+  } catch (error) {
+    console.error(error);
+    showToast("❌ حدث خطأ أثناء الحفظ", "error");
+  }
+}
+
+// طباعة الجدول الاحترافية
+printTableBtn.addEventListener("click", () => {
+  if (currentRows.length === 0) {
+    showToast("❌ لا توجد بيانات لطباعتها", "error");
+    return;
+  }
+
+  const preparedBy = preparedByInput.value || 'لم يتم تحديده';
+  const today = new Date().toLocaleDateString('ar-SA');
+  
+  const printWindow = window.open('', '', 'height=900,width=1200');
+  let tableHTML = '<table style="width:100%; border-collapse:collapse; margin-top:20px;">';
+  tableHTML += '<thead><tr style="background-color:#667EEA; color:white;">';
+  tableHTML += '<th style="padding:12px; border:1px solid #ccc; text-align:center;">المادة</th>';
+  tableHTML += '<th style="padding:12px; border:1px solid #ccc; text-align:center;">العدد</th>';
+  tableHTML += '<th style="padding:12px; border:1px solid #ccc; text-align:center;">تم التجهيز</th>';
+  tableHTML += '<th style="padding:12px; border:1px solid #ccc; text-align:center;">تم التدقيق</th>';
+  tableHTML += '<th style="padding:12px; border:1px solid #ccc; text-align:center;">الحالة</th>';
+  tableHTML += '<th style="padding:12px; border:1px solid #ccc; text-align:center;">ملاحظات</th>';
+  tableHTML += '</tr></thead><tbody>';
+  
+  currentRows.forEach((row, idx) => {
+    const statusColor = (row.chkA && row.chkB) ? '#84FAB0' : '#FF6B6B';
+    const statusText = (row.chkA && row.chkB) ? '✅ مكتمل' : '⏳ قيد الانتظار';
+    const bgColor = idx % 2 === 0 ? '#f8f9fa' : '#ffffff';
+    
+    tableHTML += `<tr style="background-color:${bgColor};">
+      <td style="padding:10px; border:1px solid #ddd; text-align:center;">${row.المادة}</td>
+      <td style="padding:10px; border:1px solid #ddd; text-align:center;">${row.العدد}</td>
+      <td style="padding:10px; border:1px solid #ddd; text-align:center;">${row.chkA ? '✔' : '✗'}</td>
+      <td style="padding:10px; border:1px solid #ddd; text-align:center;">${row.chkB ? '✔' : '✗'}</td>
+      <td style="padding:10px; border:1px solid #ddd; text-align:center; background-color:${statusColor}; color:white; font-weight:bold;">${statusText}</td>
+      <td style="padding:10px; border:1px solid #ddd; text-align:center;">${row.ملاحظة}</td>
+    </tr>`;
+  });
+  
+  tableHTML += '</tbody></table>';
+  
+  printWindow.document.write('<!DOCTYPE html>');
+  printWindow.document.write('<html dir="rtl">');
+  printWindow.document.write('<head>');
+  printWindow.document.write('<meta charset="UTF-8">');
+  printWindow.document.write('<meta name="viewport" content="width=device-width, initial-scale=1.0">');
+  printWindow.document.write('<title>طباعة جدول المادة والعدد</title>');
+  printWindow.document.write('<style>');
+  printWindow.document.write('body { font-family: "Segoe UI", Tahoma, Arial; direction:rtl; margin:20px; color:#333; }');
+  printWindow.document.write('h1 { text-align:center; color:#667EEA; margin-bottom:10px; }');
+  printWindow.document.write('.header-info { text-align:center; margin-bottom:20px; font-size:13px; color:#666; }');
+  printWindow.document.write('.header-info p { margin:5px; }');
+  printWindow.document.write('table { width:100%; border-collapse:collapse; }');
+  printWindow.document.write('th { background-color:#667EEA; color:white; padding:12px; border:1px solid #333; font-weight:bold; }');
+  printWindow.document.write('td { padding:10px; border:1px solid #ddd; }');
+  printWindow.document.write('tbody tr:nth-child(even) { background-color:#f8f9fa; }');
+  printWindow.document.write('@media print { body { margin:0; } .header-info { page-break-after:avoid; } table { page-break-inside:avoid; } }');
+  printWindow.document.write('</style>');
+  printWindow.document.write('</head>');
+  printWindow.document.write('<body>');
+  printWindow.document.write('<h1>📊 جدول المادة والعدد</h1>');
+  printWindow.document.write('<div class="header-info">');
+  printWindow.document.write(`<p><strong>المجهز:</strong> ${preparedBy}</p>`);
+  printWindow.document.write(`<p><strong>التاريخ:</strong> ${today}</p>`);
+  printWindow.document.write(`<p><strong>عدد الأصناف:</strong> ${currentRows.length}</p>`);
+  printWindow.document.write('</div>');
+  printWindow.document.write(tableHTML);
+  printWindow.document.write('</body>');
+  printWindow.document.write('</html>');
+  printWindow.document.close();
+  printWindow.focus();
+  
+  setTimeout(() => {
+    printWindow.print();
+    showToast("✅ تم فتح صفحة الطباعة", "success");
+  }, 250);
+});
+
+// حفظ الملف المرفوع في localStorage
+fileInput.addEventListener("change", () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: "array" });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      let json = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+      
+      if (json.length === 0) {
+        showToast("❌ الملف فارغ", "error");
+        tableContainer.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚠️</div><p>الملف المرفوع فارغ</p></div>';
+        return;
+      }
+
+      const headerRowIndex = 11;
+      let colIndex_madah = -1;
+      let colIndex_adad = -1;
+
+      for (let r = 0; r < json.length; r++) {
+        for (let c = 0; c < json[r].length; c++) {
+          const val = String(json[r][c]).trim();
+          if (val === "المادة") colIndex_madah = c;
+          if (val === "العدد") colIndex_adad = c;
+        }
+      }
+
+      const مواد = [], اعداد = [];
+      if (colIndex_madah !== -1) {
+        for (let r = headerRowIndex + 1; r < json.length; r++) {
+          const v = json[r][colIndex_madah];
+          if (String(v).trim() !== '') مواد.push(v);
+        }
+      }
+      if (colIndex_adad !== -1) {
+        for (let r = headerRowIndex + 1; r < json.length; r++) {
+          const v = json[r][colIndex_adad];
+          if (String(v).trim() !== '') اعداد.push(v);
+        }
+      }
+
+      currentRows = [];
+      const maxLen = Math.max(مواد.length, اعداد.length);
+      for (let i = 0; i < maxLen; i++) {
+        currentRows.push({
+          المادة: مواد[i] ?? "",
+          العدد: اعداد[i] ?? "",
+          chkA: false,
+          chkB: false,
+          ملاحظة: ''
+        });
+      }
+
+      renderTable();
+      
+      // حفظ الملف في localStorage
+      localStorage.setItem('lastExcelFile', JSON.stringify(Array.from(new Uint8Array(e.target.result))));
+      
+      showToast(`✅ تم تحميل ${maxLen} صف بنجاح`, "success");
+    } catch (error) {
+      showToast("❌ خطأ في تحميل الملف", "error");
+      console.error(error);
+    }
+  };
+  
+  reader.onerror = () => {
+    showToast("❌ خطأ في قراءة الملف", "error");
+  };
+  
+  reader.readAsArrayBuffer(file);
+});
+
+// استعادة الملف من localStorage عند تحميل الصفحة
+window.addEventListener('DOMContentLoaded', () => {
+  const lastFile = localStorage.getItem('lastExcelFile');
+  if (lastFile) {
+    const bytes = new Uint8Array(JSON.parse(lastFile));
+    try {
+      const workbook = XLSX.read(bytes, { type: "array" });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      let json = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+      if (json.length === 0) return;
+      const headerRowIndex = 11;
+      let colIndex_madah = -1;
+      let colIndex_adad = -1;
+      for (let r = 0; r < json.length; r++) {
+        for (let c = 0; c < json[r].length; c++) {
+          const val = String(json[r][c]).trim();
+          if (val === "المادة") colIndex_madah = c;
+          if (val === "العدد") colIndex_adad = c;
+        }
+      }
+      const مواد = [], اعداد = [];
+      if (colIndex_madah !== -1) {
+        for (let r = headerRowIndex + 1; r < json.length; r++) {
+          const v = json[r][colIndex_madah];
+          if (String(v).trim() !== '') مواد.push(v);
+        }
+      }
+      if (colIndex_adad !== -1) {
+        for (let r = headerRowIndex + 1; r < json.length; r++) {
+          const v = json[r][colIndex_adad];
+          if (String(v).trim() !== '') اعداد.push(v);
+        }
+      }
+      currentRows = [];
+      const maxLen = Math.max(مواد.length, اعداد.length);
+      for (let i = 0; i < maxLen; i++) {
+        currentRows.push({
+          المادة: مواد[i] ?? "",
+          العدد: اعداد[i] ?? "",
+          chkA: false,
+          chkB: false,
+          ملاحظة: ''
+        });
+      }
+      renderTable();
+    } catch (e) {}
+  }
+});
+</script>
+</body>
+</html>
